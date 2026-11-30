@@ -1,0 +1,92 @@
+# Claude Genealogy Skills — Belarus and Russia
+
+Skills and an agent for [Claude Code](https://claude.com/claude-code) that help with archival family-history research in **Belarus and Russia**: reading handwritten archive scans, OCR of large microfilm and book PDFs, searching online genealogy databases, drafting requests to archives, and keeping a catalog of online sources. Comes with a ready catalog of 217 online sources for Belarus, focused on the Mogilev region.
+
+The database search, the archive requests and the catalog are built for Belarus and Russia. Transcription, mass OCR, the scan reader and the catalog-building method work for any country; transcription is tuned for documents of the Russian Empire and the USSR. The **Built for** column below shows which is which.
+
+## What problem it solves
+
+Archival genealogy fails in a few predictable ways, and each skill is built around one of them:
+
+- **A plausible misreading becomes a "fact".** A wrong surname, date or village name read from a handwritten page goes into the family tree and misleads the search for years. The transcription skill reads only the needed record, re-reads every name and date separately, and marks anything uncertain with `(?)`.
+- **A namesake is taken for a relative.** Databases return dozens of people with the same surname. The database skill filters matches by place and years with a script and records "relationship unknown" instead of guessing.
+- **"Not found" is recorded without the database's limits.** A month later such a note reads like a closed question. Every empty result is written down with the exact queries and what the database cannot show.
+- **Requests to archives are repeated or misdirected.** An archive answers in months, so asking again for something already refused, or using an unchecked call number, costs time and money. The request skill checks the request log and verifies call numbers against the archive's own catalog.
+- **Raw OCR text is quoted as a source.** Machine-recognized text is used only to find the right frame; every finding is checked against the image before it counts.
+
+## What's inside
+
+| Path | Built for | What it does |
+|---|---|---|
+| `.claude/skills/archive-transcription/` | any country; tuned for Russian-language documents | Transcribes archive scans and photos (metrical books, revision lists, household lists, personal files, questionnaires, pre-1918 orthography). Swift scripts turn PDF/TIFF/JPEG into oriented pages, previews and enlarged strips; Claude reads only the needed record and fills a template with facts and suggested tree edits. |
+| `.claude/skills/bulk-ocr/` | any country | Mass OCR of PDFs and scan folders with hundreds or thousands of pages (NARA microfilm rolls, captured German records, printed memorial books, inventories) through macOS Vision. Runs detached in the background, resumes after interruption, keeps a download/OCR queue, and searches the result with fuzzy matching. |
+| `.claude/skills/genealogy-db-search/` | Belarus and Russia | Search in online databases and archive catalogs (gwar.mil.ru, Yandex Archive Search, hryc.by, Velikie Opisi, Open List, OBD Memorial, Pamyat Naroda, Partizany Belarusi, Arolsen, SODDNAF/sodd.by, FamilySearch, VGD forum): which database for which period, traps and limits of each, how to tell relatives from namesakes, how to record empty results. Includes empty templates for surname variants and place names. |
+| `.claude/skills/archive-request/` | Belarus and Russia | Drafts letters to archives (NIAB, NARB, regional archives of Belarus, GARF, RGIA, RGVIA, TsAMO and others), orders to researchers with archive access, and requests to acquaintances. Checks what was already asked, picks the archive by institution and period, verifies call numbers, and keeps a request log. Never sends anything itself. |
+| `.claude/skills/genealogy-sources-catalog/` | any region; the agent brief has Belarus as the example | Builds and maintains a catalog of online sources for a region: collects every domain the project already knows, gives categories to web-search agents with a ready brief, merges their tables without duplicates, and checks links. |
+| `.claude/agents/scan-reader.md` | any country | A sub-agent that reads batches of scans (up to 10 records or 20 frames per run) following the transcription skill and writes results to a file as it goes. |
+| `catalog/belarus-sources.md` | Belarus | Catalog of 217 online sources for genealogy in Belarus in 21 categories: archives, finding aids, local authorities, church, museums, libraries, newspapers, repositories, databases (Belarus, wars, repressions), cemeteries, maps, trees and DNA, forums, social media groups, local historians, researchers for hire, public cloud folders. Strongest on the Mogilev region. Compiled 29–31 October 2026; links checked 30 November 2026. |
+
+Skill texts, letter templates and the catalog are in Russian: the archives of Belarus and Russia are queried in Russian, and letters to them are written in Russian. Claude follows the skills in whatever language you talk to it.
+
+## How to install
+
+1. Copy the skills you need into your project:
+   ```bash
+   mkdir -p <your-project>/.claude/skills <your-project>/.claude/agents
+   cp -R .claude/skills/archive-transcription <your-project>/.claude/skills/
+   cp -R .claude/skills/bulk-ocr <your-project>/.claude/skills/
+   cp -R .claude/skills/genealogy-db-search <your-project>/.claude/skills/
+   cp -R .claude/skills/archive-request <your-project>/.claude/skills/
+   cp -R .claude/skills/genealogy-sources-catalog <your-project>/.claude/skills/
+   cp .claude/agents/scan-reader.md <your-project>/.claude/agents/
+   ```
+   To use them in every project, copy them to `~/.claude/skills/` and `~/.claude/agents/` instead.
+2. Optionally copy `catalog/belarus-sources.md` into your project as the start of your own catalog and note its path in your project's `CLAUDE.md`.
+3. Fill in `genealogy-db-search/references/names.md` (surname variants) and `places.md` (villages, spellings, administrative history). They ship as empty templates with a made-up example row.
+4. Start Claude Code in the project and ask in plain words: "transcribe this scan", "search the databases for …", "draft a request to NIAB", "OCR this microfilm roll and find …". The skills trigger on such requests.
+
+### Project layout the skills expect
+
+The skills write into a research project with these files. Names are in Russian; if yours differ, rename them in the skills.
+
+| File or folder | Purpose |
+|---|---|
+| `CLAUDE.md` | Project rules: every fact has a source; marks `[предание]` (family lore without a document), `[гипотеза]` (hypothesis), `[ДНК]` (DNA evidence), `(?)` (uncertain reading); no passport data, home addresses or phone numbers in notes; the family tree is edited only by you. |
+| `люди/` | One card per key person: dates with sources, discrepancies, documents, open questions, "searched — not found". |
+| `расшифровки/` | Transcriptions made with the template. |
+| `Журнал поиска.md` | Search log by branch: what was searched, where nothing was found, what was requested. |
+| `Справка по поиску.md` | Overview: branches, plan, map of files. |
+| `Запросы в архивы.md` | Request log and the "what to request next" table. |
+| `Дерево — что исправить.md` | Suggested edits for your family tree. |
+| `журнал/ГГГГ-ММ-ДД.md` | Session log. |
+| `tools/ocr-terms.txt` | Search terms for OCR text, one per line, with transliterations. |
+
+## Requirements
+
+- **Claude Code** with skills and sub-agents. The `scan-reader` agent runs on the `sonnet` model and uses project memory.
+- **macOS** for `bulk-ocr` and `archive-transcription`: the scripts use Vision, PDFKit and Core Image, and are compiled with `swiftc` from the Xcode Command Line Tools (`xcode-select --install`) on first run. `bulk-ocr` also uses `caffeinate`, `nohup` and `perl` (shipped with macOS) to keep OCR running in the background.
+- **Python 3.9+** (standard library only) for the search and catalog scripts.
+- **curl** for downloads and link checks.
+- **Claude in Chrome** (optional) for databases that work only in a browser, behind a login or a viewer.
+
+## Limitations
+
+- OCR and image scripts are macOS-only. Vision does not read handwriting and has no Belarusian; Belarusian print is recognized as Russian.
+- There are no ready scripts for individual databases. `genealogy-db-search/references/databases.md` describes how each database is queried (including the sodd.by API), its traps and limits; Claude writes a script for the task and you keep it in `tools/`.
+- Databases, prices and site rules change. The notes date from October–November 2026.
+- Many Belarusian and Russian government sites do not open from some networks; the catalog keeps such links and marks the failed check in the status column.
+- The catalog covers Belarus as a whole but is detailed only for the Mogilev region. For another region, use the `genealogy-sources-catalog` skill and its agent brief.
+- The skills never send letters, pay, accept terms of service, pass captchas or log in: those steps are left to you.
+
+## Коротко по-русски
+
+Скиллы и агент для Claude Code для поиска предков по архивам Беларуси и России. Под Беларусь и Россию сделаны поиск по базам, запросы в архивы и каталог; расшифровка сканов, массовое распознавание и сборка каталога годятся для любой страны. В наборе: расшифровка рукописных сканов, массовое распознавание микрофильмов и больших PDF, поиск по онлайн-базам без путаницы с однофамильцами, черновики запросов в архивы и каталог интернет-источников. Каталог — 217 источников по Беларуси, подробнее всего по Могилёвской области (собран 29–31.10.2026, ссылки проверены 30.11.2026). Тексты скиллов и каталог — на русском. Как поставить: скопировать нужные папки из `.claude/skills/` и файл `.claude/agents/scan-reader.md` в `.claude/` своего проекта и заполнить шаблоны `names.md` и `places.md`. Скрипты распознавания работают только на macOS.
+
+## Credits
+
+Built with Claude Code by Dmitrii Ilenkov — https://ilenkov.com
+
+## License
+
+- Code (everything in `scripts/` folders: `.py`, `.sh`, `.swift`) — MIT, see [LICENSE](LICENSE).
+- Texts (skills, references, agent, catalog, this README) — Creative Commons Attribution 4.0 International (CC BY 4.0), see [LICENSE-CC-BY-4.0.md](LICENSE-CC-BY-4.0.md).
