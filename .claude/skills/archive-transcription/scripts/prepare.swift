@@ -2,11 +2,11 @@
 // уменьшенный обзор и горизонтальные полосы с перекрытием.
 //
 // Использование:
-//   prepare <файл: pdf|tif|tiff|jpg|jpeg|png|heic> <папка> [--dpi 300] [--strips 8] [--contrast 1.3]
+//   prepare <файл: pdf|tif|tiff|jpg|jpeg|png|heic> <папка> [--dpi 300] [--strips 8] [--contrast 1.3] [--preview 900]
 //
 // На выходе для каждой страницы NN:
 //   page_NN.png             — полная страница (для crop)
-//   page_NN_preview.png     — обзор, длинная сторона 1500 px
+//   page_NN_preview.png     — обзор, длинная сторона --preview px (по умолчанию 900, как «превью 600–900 px» в SKILL.md)
 //   page_NN_strip_KK.png    — полосы во всю ширину, ширина ≤ 1600 px, серые, с контрастом
 import Foundation
 import AppKit
@@ -27,8 +27,9 @@ func option(_ name: String, _ def: Double) -> Double {
 let dpi = option("--dpi", 300)
 let stripCount = Int(option("--strips", 8))
 let contrast = option("--contrast", 1.3)
+let previewSide = option("--preview", 900)
 guard args.count == 2 else {
-    FileHandle.standardError.write("Использование: prepare <файл> <папка> [--dpi 300] [--strips 8] [--contrast 1.3]\n".data(using: .utf8)!)
+    FileHandle.standardError.write("Использование: prepare <файл> <папка> [--dpi 300] [--strips 8] [--contrast 1.3] [--preview 900]\n".data(using: .utf8)!)
     exit(2)
 }
 let input = URL(fileURLWithPath: args[0])
@@ -101,7 +102,7 @@ for (i, page) in pages.enumerated() {
     let n = String(format: "%02d", i + 1)
     let W = CGFloat(page.width), H = CGFloat(page.height)
     save(page, "page_\(n).png")
-    let pv = 1500 / max(W, H)
+    let pv = CGFloat(previewSide) / max(W, H)
     if let p = process(page, crop: CGRect(x: 0, y: 0, width: W, height: H), maxWidth: W * min(1, pv), gray: false) {
         save(p, "page_\(n)_preview.png")
     }

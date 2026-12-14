@@ -18,8 +18,8 @@ Archival family-history research fails in a few predictable ways, and each skill
 
 | Path | Built for | What it does |
 |---|---|---|
-| `.claude/skills/archive-transcription/` | any country; tuned for Russian-language documents | Transcribes archive scans and photos (metrical books, revision lists, household lists, personal files, questionnaires, pre-1918 orthography). Swift scripts turn PDF/TIFF/JPEG into oriented pages, previews and enlarged strips; Claude reads only the needed record and fills a template with facts and suggested tree edits. |
-| `.claude/skills/bulk-ocr/` | any country | Mass OCR of PDFs and scan folders with hundreds or thousands of pages (NARA microfilm rolls, captured German records, printed memorial books, inventories) through macOS Vision. Runs detached in the background, resumes after interruption, keeps a download/OCR queue, and searches the result with fuzzy matching. |
+| `.claude/skills/archive-transcription/` | any country; tuned for Russian-language documents | Transcribes archive scans and photos (metrical books, revision lists, household lists, personal files, questionnaires, pre-1918 orthography). Scripts (Swift on macOS, Python on Windows and Linux) turn PDF/TIFF/JPEG into oriented pages, previews and enlarged strips; Claude reads only the needed record and fills a template with facts and suggested tree edits. |
+| `.claude/skills/bulk-ocr/` | any country | Mass OCR of PDFs and scan folders with hundreds or thousands of pages (NARA microfilm rolls, captured German records, printed memorial books, inventories) with macOS Vision or, on Windows and Linux, Tesseract. Runs detached in the background, resumes after interruption, keeps a download/OCR queue, and searches the result with fuzzy matching. |
 | `.claude/skills/genealogy-db-search/` | Belarus and Russia | Search in online databases and archive catalogs (gwar.mil.ru, Yandex Archive Search, hryc.by, Velikie Opisi, Open List, OBD Memorial, Pamyat Naroda, Partizany Belarusi, Arolsen, SODDNAF/sodd.by, FamilySearch, VGD forum): which database for which period, pitfalls and limits of each, how to tell relatives from namesakes, how to record empty results. Includes empty templates for surname variants and place names. |
 | `.claude/skills/archive-request/` | Belarus and Russia | Drafts letters to archives (NIAB, NARB, regional archives of Belarus, GARF, RGIA, RGVIA, TsAMO and others), orders to researchers with archive access, and requests to acquaintances. Checks what was already asked, picks the archive by institution and period, verifies call numbers, and keeps a request log. Never sends anything itself. |
 | `.claude/skills/genealogy-sources-catalog/` | any region; the agent brief has Belarus as the example | Builds and maintains a catalog of online sources for a region: collects every domain the project already knows, gives categories to web-search agents with a ready brief, merges their tables without duplicates, and checks links. |
@@ -66,14 +66,21 @@ The skills write into a research project with these files. Names are in Russian;
 ## Requirements
 
 - **Claude Code** with skills and sub-agents. The `scan-reader` agent runs on the `sonnet` model and uses project memory.
-- **macOS** for `bulk-ocr` and `archive-transcription`: the scripts use Vision, PDFKit and Core Image, and are compiled with `swiftc` from the Xcode Command Line Tools (`xcode-select --install`) on first run. `bulk-ocr` also uses `caffeinate`, `nohup` and `perl` (shipped with macOS) to keep OCR running in the background.
-- **Python 3.9+** (standard library only) for the search and catalog scripts.
+- **Python 3.9+** for the search and catalog scripts (standard library only), and on Windows and Linux also for the scan and OCR scripts.
+- **Scan preparation** in `archive-transcription` (pages, previews, strips, enlarged fragments):
+  - macOS: Swift scripts that use PDFKit and Core Image, compiled on first run with `swiftc` from the Xcode Command Line Tools (`xcode-select --install`).
+  - Windows and Linux: the same scripts in Python, with the same options and output files. Install their libraries once with `pip install Pillow PyMuPDF` (add `pillow-heif` for iPhone HEIC photos). The Python scripts also work on macOS.
+- **Mass OCR** in `bulk-ocr`:
+  - macOS: the built-in Vision framework via a Swift script; `caffeinate`, `nohup` and `perl` (shipped with macOS) keep the OCR job running in the background.
+  - Windows and Linux: [Tesseract](https://github.com/tesseract-ocr/tesseract) with the language models you need (`rus`, `bel`, `ukr`, `deu`), plus the Python libraries (`pip install Pillow PyMuPDF`). On Windows, use the [UB Mannheim installer](https://github.com/UB-Mannheim/tesseract/wiki) and select the languages during setup; on Debian or Ubuntu, run `sudo apt install tesseract-ocr tesseract-ocr-rus tesseract-ocr-bel tesseract-ocr-ukr tesseract-ocr-deu`. A Python launcher replaces `caffeinate` and `nohup`: it detaches the job from Claude Code and keeps Windows awake (and Linux, if `systemd-inhibit` is available) until the job finishes. The output format, options and resume support match the macOS version.
+  - Tesseract also runs on macOS (`brew install tesseract tesseract-lang`), for example for Belarusian print.
 - **curl** for downloads and link checks.
 - **Claude in Chrome** (optional) for databases that work only in a browser, behind a login or a viewer.
 
 ## Limitations
 
-- OCR and image scripts are macOS-only. The Vision framework does not read handwriting or Belarusian; Belarusian print is recognized as Russian.
+- On macOS, the Python versions of the scan and OCR scripts were compared with the Swift ones and produce the same pages, previews, strips and enlarged fragments, and the same text from PDF text layers. On a printed Russian book, Tesseract was about as accurate as Vision. The scripts have not been tested on Windows or Linux yet.
+- Neither Vision nor Tesseract reads handwriting. Vision doesn't support Belarusian and reads Belarusian print as Russian; Tesseract has a Belarusian model.
 - There are no ready scripts for individual databases. `genealogy-db-search/references/databases.md` describes how each database is queried (including the sodd.by API), its pitfalls and limits; Claude writes a script for the task and you keep it in `tools/`.
 - Databases, prices and site rules change. The notes date from October–November 2026.
 - Many Belarusian and Russian government sites do not open from some networks; the catalog keeps such links and marks the failed check in the status column.
@@ -82,7 +89,7 @@ The skills write into a research project with these files. Names are in Russian;
 
 ## Коротко по-русски
 
-Скиллы и агент для Claude Code для поиска предков по архивам Беларуси и России. Под Беларусь и Россию сделаны поиск по базам, запросы в архивы и каталог; расшифровка сканов, массовое распознавание и сборка каталога годятся для любой страны. В наборе: расшифровка рукописных сканов, массовое распознавание микрофильмов и больших PDF, поиск по онлайн-базам без путаницы с однофамильцами, черновики запросов в архивы и каталог интернет-источников. Каталог — 217 источников по Беларуси, подробнее всего по Могилёвской области (собран 29–31.10.2026, ссылки проверены 30.11.2026). Тексты скиллов и каталог — на русском. Как поставить: скопировать нужные папки из `.claude/skills/` и файл `.claude/agents/scan-reader.md` в `.claude/` своего проекта и заполнить шаблоны `names.md` и `places.md`. Скрипты распознавания работают только на macOS.
+Скиллы и агент для Claude Code для поиска предков по архивам Беларуси и России. Под Беларусь и Россию сделаны поиск по базам, запросы в архивы и каталог; расшифровка сканов, массовое распознавание и сборка каталога годятся для любой страны. В наборе: расшифровка рукописных сканов, массовое распознавание микрофильмов и больших PDF, поиск по онлайн-базам без путаницы с однофамильцами, черновики запросов в архивы и каталог интернет-источников. Каталог — 217 источников по Беларуси, подробнее всего по Могилёвской области (собран 29–31.10.2026, ссылки проверены 30.11.2026). Тексты скиллов и каталог — на русском. Как поставить: скопировать нужные папки из `.claude/skills/` и файл `.claude/agents/scan-reader.md` в `.claude/` своего проекта и заполнить шаблоны `names.md` и `places.md`. Скрипты подготовки сканов и распознавания есть для macOS (Swift и Vision) и для Windows и Linux (Python и Tesseract).
 
 ## Credits
 
