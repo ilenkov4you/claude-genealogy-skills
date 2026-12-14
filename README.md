@@ -6,9 +6,9 @@ The database search, the archive requests and the catalog are built for Belarus 
 
 ## What problem it solves
 
-Archival genealogy fails in a few predictable ways, and each skill is built around one of them:
+Archival family-history research fails in a few predictable ways, and each skill is built around one of them:
 
-- **A plausible misreading becomes a "fact".** A wrong surname, date or village name read from a handwritten page goes into the family tree and misleads the search for years. The transcription skill reads only the needed record, re-reads every name and date separately, and marks anything uncertain with `(?)`.
+- **A plausible misreading becomes a "fact".** A wrong surname, date or village name read from a handwritten page goes into the family tree and misleads the search for years. The transcription skill reads only the needed record, gives every name and date a second, separate reading, and marks anything uncertain with `(?)`.
 - **A namesake is taken for a relative.** Databases return dozens of people with the same surname. The database skill filters matches by place and years with a script and records "relationship unknown" instead of guessing.
 - **"Not found" is recorded without the database's limits.** A month later such a note reads like a closed question. Every empty result is written down with the exact queries and what the database cannot show.
 - **Requests to archives are repeated or misdirected.** An archive answers in months, so asking again for something already refused, or using an unchecked call number, costs time and money. The request skill checks the request log and verifies call numbers against the archive's own catalog.
@@ -20,7 +20,7 @@ Archival genealogy fails in a few predictable ways, and each skill is built arou
 |---|---|---|
 | `.claude/skills/archive-transcription/` | any country; tuned for Russian-language documents | Transcribes archive scans and photos (metrical books, revision lists, household lists, personal files, questionnaires, pre-1918 orthography). Swift scripts turn PDF/TIFF/JPEG into oriented pages, previews and enlarged strips; Claude reads only the needed record and fills a template with facts and suggested tree edits. |
 | `.claude/skills/bulk-ocr/` | any country | Mass OCR of PDFs and scan folders with hundreds or thousands of pages (NARA microfilm rolls, captured German records, printed memorial books, inventories) through macOS Vision. Runs detached in the background, resumes after interruption, keeps a download/OCR queue, and searches the result with fuzzy matching. |
-| `.claude/skills/genealogy-db-search/` | Belarus and Russia | Search in online databases and archive catalogs (gwar.mil.ru, Yandex Archive Search, hryc.by, Velikie Opisi, Open List, OBD Memorial, Pamyat Naroda, Partizany Belarusi, Arolsen, SODDNAF/sodd.by, FamilySearch, VGD forum): which database for which period, traps and limits of each, how to tell relatives from namesakes, how to record empty results. Includes empty templates for surname variants and place names. |
+| `.claude/skills/genealogy-db-search/` | Belarus and Russia | Search in online databases and archive catalogs (gwar.mil.ru, Yandex Archive Search, hryc.by, Velikie Opisi, Open List, OBD Memorial, Pamyat Naroda, Partizany Belarusi, Arolsen, SODDNAF/sodd.by, FamilySearch, VGD forum): which database for which period, pitfalls and limits of each, how to tell relatives from namesakes, how to record empty results. Includes empty templates for surname variants and place names. |
 | `.claude/skills/archive-request/` | Belarus and Russia | Drafts letters to archives (NIAB, NARB, regional archives of Belarus, GARF, RGIA, RGVIA, TsAMO and others), orders to researchers with archive access, and requests to acquaintances. Checks what was already asked, picks the archive by institution and period, verifies call numbers, and keeps a request log. Never sends anything itself. |
 | `.claude/skills/genealogy-sources-catalog/` | any region; the agent brief has Belarus as the example | Builds and maintains a catalog of online sources for a region: collects every domain the project already knows, gives categories to web-search agents with a ready brief, merges their tables without duplicates, and checks links. |
 | `.claude/agents/scan-reader.md` | any country | A sub-agent that reads batches of scans (up to 10 records or 20 frames per run) following the transcription skill and writes results to a file as it goes. |
@@ -73,8 +73,8 @@ The skills write into a research project with these files. Names are in Russian;
 
 ## Limitations
 
-- OCR and image scripts are macOS-only. Vision does not read handwriting and has no Belarusian; Belarusian print is recognized as Russian.
-- There are no ready scripts for individual databases. `genealogy-db-search/references/databases.md` describes how each database is queried (including the sodd.by API), its traps and limits; Claude writes a script for the task and you keep it in `tools/`.
+- OCR and image scripts are macOS-only. The Vision framework does not read handwriting or Belarusian; Belarusian print is recognized as Russian.
+- There are no ready scripts for individual databases. `genealogy-db-search/references/databases.md` describes how each database is queried (including the sodd.by API), its pitfalls and limits; Claude writes a script for the task and you keep it in `tools/`.
 - Databases, prices and site rules change. The notes date from October–November 2026.
 - Many Belarusian and Russian government sites do not open from some networks; the catalog keeps such links and marks the failed check in the status column.
 - The catalog covers Belarus as a whole but is detailed only for the Mogilev region. For another region, use the `genealogy-sources-catalog` skill and its agent brief.
@@ -91,4 +91,4 @@ Built with Claude Code by Dmitrii Ilenkov — https://ilenkov.com
 ## License
 
 - Code (everything in `scripts/` folders: `.py`, `.sh`, `.swift`) — MIT, see [LICENSE](LICENSE).
-- Texts (skills, references, agent, catalog, this README) — Creative Commons Attribution 4.0 International (CC BY 4.0), see [LICENSE-CC-BY-4.0.md](LICENSE-CC-BY-4.0.md).
+- Skills, references, the agent, the catalog and this README — Creative Commons Attribution 4.0 International (CC BY 4.0), see [LICENSE-CC-BY-4.0.md](LICENSE-CC-BY-4.0.md).
