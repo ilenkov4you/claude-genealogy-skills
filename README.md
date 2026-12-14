@@ -41,13 +41,15 @@ Skill texts, letter templates and the catalog are in Russian: the archives of Be
    cp .claude/agents/scan-reader.md <your-project>/.claude/agents/
    ```
    To use them in every project, copy them to `~/.claude/skills/` and `~/.claude/agents/` instead.
+
+   The skills follow the open [Agent Skills](https://agentskills.io) format, so other assistants that support it (Codex, Gemini CLI, Cursor and others) can use them too: copy the skill folders into the skills directory your assistant reads (agentskills.io links to each assistant's instructions). The `scan-reader` agent is specific to Claude Code.
 2. Optionally copy `catalog/belarus-sources.md` into your project as the start of your own catalog and note its path in your project's `CLAUDE.md`.
 3. Fill in `genealogy-db-search/references/names.md` (surname variants) and `places.md` (villages, spellings, administrative history). They ship as empty templates with a made-up example row.
 4. Start Claude Code in the project and ask in plain words: "transcribe this scan", "search the databases for …", "draft a request to NIAB", "OCR this microfilm roll and find …". The skills trigger on such requests.
 
 ### Project layout the skills expect
 
-The skills write into a research project with these files. Names are in Russian; if yours differ, rename them in the skills.
+The skills write into a research project with these files. Names are in Russian; if yours differ, rename them in the skills. You don't need to create them in advance: if a file or folder is missing, the skill creates it on first use.
 
 | File or folder | Purpose |
 |---|---|
