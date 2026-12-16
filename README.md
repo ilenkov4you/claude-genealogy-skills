@@ -1,8 +1,12 @@
 # Claude Genealogy Skills — Belarus and Russia
 
-Skills and an agent for [Claude Code](https://claude.com/claude-code) that help with archival family-history research in **Belarus and Russia**: reading handwritten archive scans, OCR of large microfilm and book PDFs, searching online genealogy databases, drafting requests to archives, and keeping a catalog of online sources. Comes with a ready catalog of 217 online sources for Belarus, focused on the Mogilev region.
+Skills and an agent for [Claude Code](https://claude.com/claude-code) that help with archival family-history research in **Belarus and Russia**: reading handwritten archive scans, OCR of large microfilm and book PDFs, searching online genealogy databases, drafting requests to archives, and keeping a catalog of online sources. They also work in GitHub Copilot CLI and other agents that read `SKILL.md`. Comes with a ready catalog of 217 online sources for Belarus, focused on the Mogilev region.
 
 The database search, the archive requests and the catalog are built for Belarus and Russia. Transcription, mass OCR, the scan reader and the catalog-building method work for any country; transcription is tuned for documents of the Russian Empire and the USSR. The **Built for** column below shows which is which.
+
+![Claude Code reads a handwritten 1876 marriage search with the archive-transcription skill](docs/demo.gif)
+
+*Claude Code with the `archive-transcription` skill on a marriage search from Novy Sverzhen, 1876 (National Library of Belarus, via Wikimedia Commons, public domain). The run took 1 min 25 s; the terminal part is sped up about 14 times.*
 
 ## What problem it solves
 
@@ -42,7 +46,13 @@ Skill texts, letter templates and the catalog are in Russian: the archives of Be
    ```
    To use them in every project, copy them to `~/.claude/skills/` and `~/.claude/agents/` instead.
 
-   The skills follow the open [Agent Skills](https://agentskills.io) format, so other assistants that support it (Codex, Gemini CLI, Cursor and others) can use them too: copy the skill folders into the skills directory your assistant reads (agentskills.io links to each assistant's instructions). The `scan-reader` agent is specific to Claude Code.
+   **GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`** install the five skills with one command:
+   ```bash
+   npx skills add ilenkov4you/claude-genealogy-skills
+   ```
+   It asks which agents to install for (or name them: `-a github-copilot gemini-cli`). The skills follow the open [Agent Skills](https://agentskills.io) format; where a skill mentions `CLAUDE.md`, other agents use their own project file (`AGENTS.md`, `GEMINI.md`). The `scan-reader` agent is for Claude Code only; other agents read scans in their main session.
+
+   Checked on macOS in December 2026 with GitHub Copilot CLI 1.0.127 and Gemini CLI 0.73.0. Both found the skills and ran their scripts. In Copilot all five skills did their job as in Claude Code: it read a name on a scan and reread it on a separate enlarged crop, ran OCR in the background, searched Open List and logged the empty result with the queries, drafted an archive request and added it to the request log, and checked the catalog's links. For Gemini, see [Limitations](#limitations).
 2. Optionally copy `catalog/belarus-sources.md` into your project as the start of your own catalog and note its path in your project's `CLAUDE.md`.
 3. Fill in `genealogy-db-search/references/names.md` (surname variants) and `places.md` (villages, spellings, administrative history). They ship as empty templates with a made-up example row.
 4. Start Claude Code in the project and ask in plain words: "transcribe this scan", "search the databases for …", "draft a request to NIAB", "OCR this microfilm roll and find …". The skills trigger on such requests.
@@ -65,7 +75,7 @@ The skills write into a research project with these files. Names are in Russian;
 
 ## Requirements
 
-- **Claude Code** with skills and sub-agents. The `scan-reader` agent runs on the `sonnet` model and uses project memory.
+- **Claude Code** with skills and sub-agents. The `scan-reader` agent runs on the `sonnet` model and uses project memory. Or another agent that reads `SKILL.md`, with Node.js for `npx skills add`.
 - **Python 3.9+** for the search and catalog scripts (standard library only), and on Windows and Linux also for the scan and OCR scripts.
 - **Scan preparation** in `archive-transcription` (pages, previews, strips, enlarged fragments):
   - macOS: Swift scripts that use PDFKit and Core Image, compiled on first run with `swiftc` from the Xcode Command Line Tools (`xcode-select --install`).
@@ -85,11 +95,12 @@ The skills write into a research project with these files. Names are in Russian;
 - Databases, prices and site rules change. The notes date from October–November 2026.
 - Many Belarusian and Russian government sites do not open from some networks; the catalog keeps such links and marks the failed check in the status column.
 - The catalog covers Belarus as a whole but is detailed only for the Mogilev region. For another region, use the `genealogy-sources-catalog` skill and its agent brief.
+- On the free `gemini-3.5-flash-lite` model, Gemini CLI ran the skills' scripts but skipped the checks the skills require: it did not reread a name on an enlarged crop, attributed a call number to the wrong archive, and left an empty search result out of the search log. The larger `gemini-3-flash-preview`, tried on two skills (transcription and an archive request), read the record correctly and kept an unverified call number out of the letter, but it still claimed a reread it never did, suggested adding the person to the family tree straight away, and did not start the request log. If you use Gemini, check its work against the rules in each skill.
 - The skills never send letters, pay, accept terms of service, pass captchas or log in: those steps are left to you.
 
 ## Коротко по-русски
 
-Скиллы и агент для Claude Code для поиска предков по архивам Беларуси и России. Под Беларусь и Россию сделаны поиск по базам, запросы в архивы и каталог; расшифровка сканов, массовое распознавание и сборка каталога годятся для любой страны. В наборе: расшифровка рукописных сканов, массовое распознавание микрофильмов и больших PDF, поиск по онлайн-базам без путаницы с однофамильцами, черновики запросов в архивы и каталог интернет-источников. Каталог — 217 источников по Беларуси, подробнее всего по Могилёвской области (собран 29–31.10.2026, ссылки проверены 30.11.2026). Тексты скиллов и каталог — на русском. Как поставить: скопировать нужные папки из `.claude/skills/` и файл `.claude/agents/scan-reader.md` в `.claude/` своего проекта и заполнить шаблоны `names.md` и `places.md`. Скрипты подготовки сканов и распознавания есть для macOS (Swift и Vision) и для Windows и Linux (Python и Tesseract).
+Скиллы и агент для Claude Code для поиска предков по архивам Беларуси и России. Под Беларусь и Россию сделаны поиск по базам, запросы в архивы и каталог; расшифровка сканов, массовое распознавание и сборка каталога годятся для любой страны. В наборе: расшифровка рукописных сканов, массовое распознавание микрофильмов и больших PDF, поиск по онлайн-базам без путаницы с однофамильцами, черновики запросов в архивы и каталог интернет-источников. Каталог — 217 источников по Беларуси, подробнее всего по Могилёвской области (собран 29–31.10.2026, ссылки проверены 30.11.2026). Тексты скиллов и каталог — на русском. Работает и в GitHub Copilot CLI и других агентах, которые читают `SKILL.md`: `npx skills add ilenkov4you/claude-genealogy-skills`. Как поставить в Claude Code: скопировать нужные папки из `.claude/skills/` и файл `.claude/agents/scan-reader.md` в `.claude/` своего проекта и заполнить шаблоны `names.md` и `places.md`. Скрипты подготовки сканов и распознавания есть для macOS (Swift и Vision) и для Windows и Linux (Python и Tesseract).
 
 ## Credits
 

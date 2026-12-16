@@ -10,8 +10,9 @@ python3 -I collect_known.py <папка проекта> "<каталог.md>" <�
 записанный в журнале без протокола, поиск по «https://» пропустил бы, и агент принёс бы
 его как новый.
 
-Скиллы ищутся в <папка проекта>/.claude/skills, а если там нет — в .claude/skills
-папки уровнем выше. Папки .git пропускаются.
+Соседние скиллы ищутся рядом с этим скиллом (папка, где лежит его папка), потом в
+<папка проекта>/.claude/skills и .agents/skills, потом в .claude/skills папки уровнем
+выше. Папки .git пропускаются.
 """
 import os
 import re
@@ -20,10 +21,13 @@ import sys
 if len(sys.argv) < 4 or "-h" in sys.argv or "--help" in sys.argv:
     sys.exit(__doc__)
 project, catalog, out = sys.argv[1], sys.argv[2], sys.argv[3]
+here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 skills = next(
-    (p for p in (os.path.join(os.path.abspath(project), ".claude", "skills"),
+    (p for p in (here,
+                 os.path.join(os.path.abspath(project), ".claude", "skills"),
+                 os.path.join(os.path.abspath(project), ".agents", "skills"),
                  os.path.join(os.path.dirname(os.path.abspath(project)), ".claude", "skills"))
-     if os.path.isdir(p)),
+     if os.path.isdir(os.path.join(p, "genealogy-db-search"))),
     "",
 )
 
