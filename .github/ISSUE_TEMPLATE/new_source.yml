@@ -1,0 +1,33 @@
+name: New source
+description: A website, database, archive catalog or group worth adding to the catalog
+labels: [catalog]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: holds
+    attributes:
+      label: What it holds
+      description: Kind of records, region and years.
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Access
+      options:
+        - Free, no registration
+        - Free with registration
+        - Paid
+        - Not sure

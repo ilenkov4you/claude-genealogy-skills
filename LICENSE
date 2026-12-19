@@ -2,10 +2,6 @@ MIT License
 
 Copyright (c) 2026 Dmitrii Ilenkov
 
-This license applies to the code in this repository: the files in the
-`scripts/` folders of the skills (`.py`, `.sh`, `.swift`). Texts and the
-catalog are licensed under CC BY 4.0, see LICENSE-CC-BY-4.0.md.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
